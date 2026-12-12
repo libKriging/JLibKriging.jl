@@ -68,7 +68,9 @@ The package version is libKriging's version (`cmake/version.cmake`). Every push 
 `Project.toml` is not yet in Julia's General registry, the workflow asks
 [Registrator](https://github.com/JuliaRegistries/Registrator.jl) to register it
 (TagBot then tags the release). Between two libKriging releases, `master` follows
-libKriging without registering anything.
+libKriging without registering anything. A libKriging pre-release (2.0.0-rc4) is
+recorded as `prerelease` in `deps/sources.toml`: `version` and `Project.toml` keep the
+last release, and nothing is registered until the final release.
 
 Maintainers: the `register` job needs a repository secret `ACCESS_TOKEN` (a user
 token with write access -- Registrator ignores comments from bots) and the
