@@ -12,6 +12,10 @@
 #   bumps Project.toml to the same version -- so a new JLibKriging version is
 #   registered ONLY when libKriging is released. Between two libKriging
 #   releases, master keeps following libKriging without registering anything.
+# * a libKriging pre-release (KRIGING_VERSION_PRERELEASE, e.g. "rc4" for
+#   2.0.0-rc4) is recorded as `prerelease`, and `version` and Project.toml keep
+#   the last released version: the CI's `register` job skips while `prerelease`
+#   is set, and the final release still bumps Project.toml.
 #
 # Needs curl and either `jq` or python3; GITHUB_TOKEN raises the API rate limit.
 set -euo pipefail
@@ -33,12 +37,14 @@ import re,sys
 t=sys.stdin.read()
 g=lambda n: re.search(r"^set\(KRIGING_VERSION_%s (\d+)\)$" % n, t, re.M).group(1)
 print("%s.%s.%s" % (g("MAJOR"), g("MINOR"), g("PATCH")))')
-echo "libKriging version at that commit: $VERSION"
+PRERELEASE=$(curl -fsSL "${auth[@]}" "https://raw.githubusercontent.com/$REPO/$SHA/cmake/version.cmake" |
+  sed -n 's/^set(KRIGING_VERSION_PRERELEASE "\([^"]*\)")$/\1/p')
+echo "libKriging version at that commit: $VERSION${PRERELEASE:+-$PRERELEASE}"
 
 # rewrite the [libKriging] block and each [[dependency]] sha
-python3 - "$SHA" "$VERSION" "$REPO" "$REF" <<'PY'
+python3 - "$SHA" "$VERSION" "$REPO" "$REF" "$PRERELEASE" <<'PY'
 import json, re, subprocess, sys, os, urllib.request
-sha, version, repo, ref = sys.argv[1:5]
+sha, version, repo, ref, prerelease = sys.argv[1:6]
 tok = os.environ.get("GITHUB_TOKEN")
 def api(path):
     req = urllib.request.Request("https://api.github.com/" + path,
@@ -49,7 +55,11 @@ p = "deps/sources.toml"
 s = open(p).read()
 old_version = re.search(r'^\[libKriging\].*?^version\s*=\s*"([^"]+)"', s, re.M | re.S).group(1)
 s = re.sub(r'(^\[libKriging\].*?^)sha\s*=\s*"[0-9a-f]{40}"[^\n]*', r'\g<1>sha  = "%s"   # %s' % (sha, ref), s, count=1, flags=re.M | re.S)
+if prerelease:
+    version = old_version  # Project.toml and `version` wait for the release
 s = re.sub(r'(^\[libKriging\].*?^version\s*=\s*")[^"]+(")', r'\g<1>%s\2' % version, s, count=1, flags=re.M | re.S)
+s = re.sub(r'^prerelease\s*=\s*"[^"]*"\n', '', s, flags=re.M)
+s = re.sub(r'(^\[libKriging\].*?^version\s*=\s*"[^"]+"[^\n]*\n)', r'\g<1>prerelease = "%s"\n' % prerelease, s, count=1, flags=re.M | re.S)
 def bump(m):
     path = m.group(1)
     dep = api("repos/%s/contents/%s?ref=%s" % (repo, path, sha))

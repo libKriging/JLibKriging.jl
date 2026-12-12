@@ -58,6 +58,12 @@ jobs:
           VERSION=$(awk -F'"' '/^version *=/ { print $2; exit }' Project.toml)
           echo "Package ${NAME} v${VERSION}"
           echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          # libKriging pre-release (e.g. 2.0.0-rc4): the sources are not a release of
+          # VERSION, nothing is registered (tools/update_sources.sh)
+          PRERELEASE=$(sed -n 's/^prerelease *= *"\([^"]*\)".*/\1/p' deps/sources.toml)
+          if [ -n "${PRERELEASE}" ]; then
+            echo "libKriging pre-release ${PRERELEASE}: not registered"; echo "register=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
           # registry layout: <first letter>/<name>/Versions.toml
           URL="https://raw.githubusercontent.com/JuliaRegistries/General/master/${NAME:0:1}/${NAME}/Versions.toml"
           CODE=$(curl -s -o versions.toml -w '%{http_code}' "$URL")
