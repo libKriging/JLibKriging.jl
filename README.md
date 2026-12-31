@@ -5,7 +5,7 @@ portable Kriging / Gaussian process library written in C++ (Kriging, NuggetKrigi
 NoiseKriging, WarpKriging, MLPKriging, NestedKriging, Vecchia and Nystrom
 approximations, ...).
 
-The repository is `JLibKriging.jl` (the General registry's naming convention); the package and its module are named `JLibKriging`.
+The repository is `JLibKriging.jl` (the usual form for a Julia package); the package and its module are named `JLibKriging`.
 
 This repository plays the same role for Julia as
 [rlibkriging](https://github.com/libKriging/rlibkriging) does for R: it does not
@@ -17,7 +17,7 @@ adapts them for Julia on the fly, compiles the C API and generates the module.
 
 ```julia
 import Pkg
-Pkg.add("JLibKriging")     # or: Pkg.add(url="https://github.com/libKriging/JLibKriging.jl")
+Pkg.add(url="https://github.com/libKriging/JLibKriging.jl")
 ```
 
 Installation compiles libKriging (`deps/build.jl`, a few minutes) and requires a
@@ -63,18 +63,18 @@ already loaded takes precedence over any same-named DLL.
 
 ## Versions and registration
 
-The package version is libKriging's version (`cmake/version.cmake`). Every push to
-`master` runs the CI on Linux/macOS/Windows; when it passes and the version in
-`Project.toml` is not yet in Julia's General registry, the workflow asks
-[Registrator](https://github.com/JuliaRegistries/Registrator.jl) to register it
-(TagBot then tags the release). Between two libKriging releases, `master` follows
-libKriging without registering anything. A libKriging pre-release (2.0.0-rc4) is
-recorded as `prerelease` in `deps/sources.toml`: `version` and `Project.toml` keep the
-last release, and nothing is registered until the final release.
+The package version is libKriging's version (`cmake/version.cmake`). `master` follows
+libKriging: every push there updates `deps/sources.toml`, and the CI tests the result on
+Linux, macOS and Windows. A libKriging pre-release (2.0.0-rc4) is recorded as `prerelease`
+in `deps/sources.toml`: `version` and `Project.toml` keep the last release.
 
-Maintainers: the `register` job needs a repository secret `ACCESS_TOKEN` (a user
-token with write access -- Registrator ignores comments from bots) and the
-Registrator GitHub App installed on this repository.
+The package is **not** in Julia's General registry, and nothing asks for its registration
+automatically. Do not comment `@JuliaRegistrator register` on a commit: the maintainers of the
+registry closed the previous requests and asked to stop them until their remarks are addressed
+([General#168882](https://github.com/JuliaRegistries/General/pull/168882),
+[General#171044](https://github.com/JuliaRegistries/General/pull/171044)): binaries built with
+Yggdrasil (a JLL package) instead of a compilation at installation, the name `LibKriging`,
+`julia` compatibility from 1.10, and a documentation of the public API.
 
 ## License
 
