@@ -4,9 +4,9 @@
 # GitHub archives at build time. Kept in sync by tools/update_sources.sh.
 [libKriging]
 repo = "libKriging/libKriging"
-sha  = "0b735a82d47bfb505927e9398e9c1a8d7563fbcd"   # v2.0.0-rc5
+sha  = "7046731d60c0d2f19bc461f320d3bc0f43f2a5c9"   # 7046731d60c0d2f19bc461f320d3bc0f43f2a5c9
 version = "1.2.2"
-prerelease = "rc5"
+prerelease = "rc7"
 
 # libKriging's own submodules that the Julia binding needs
 [[dependency]]
