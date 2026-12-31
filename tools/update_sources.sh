@@ -9,13 +9,10 @@
 # * sets libKriging.sha, and the shas of the libKriging submodules the Julia
 #   binding needs (read from libKriging's own tree at that commit);
 # * if libKriging's version (cmake/version.cmake) changed, also records it and
-#   bumps Project.toml to the same version -- so a new JLibKriging version is
-#   registered ONLY when libKriging is released. Between two libKriging
-#   releases, master keeps following libKriging without registering anything.
+#   bumps Project.toml to the same version;
 # * a libKriging pre-release (KRIGING_VERSION_PRERELEASE, e.g. "rc4" for
 #   2.0.0-rc4) is recorded as `prerelease`, and `version` and Project.toml keep
-#   the last released version: the CI's `register` job skips while `prerelease`
-#   is set, and the final release still bumps Project.toml.
+#   the last released version; the final release still bumps Project.toml.
 #
 # Needs curl and either `jq` or python3; GITHUB_TOKEN raises the API rate limit.
 set -euo pipefail
