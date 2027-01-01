@@ -15,23 +15,64 @@ adapts them for Julia on the fly, compiles the C API and generates the module.
 
 ## Installation
 
+The package is installed from its URL (it is not in Julia's General registry, so
+`Pkg.add("JLibKriging")` does not find it):
+
 ```julia
 import Pkg
 Pkg.add(url="https://github.com/libKriging/JLibKriging.jl")
 ```
 
-Installation compiles libKriging (`deps/build.jl`, a few minutes) and requires a
-C++17 compiler (GCC/Clang, or Visual Studio on Windows) and a BLAS/LAPACK
-implementation (a bundled LAPACK is used when none is found). CMake is provided by
-`CMake_jll`; no `git` is needed.
+This downloads and compiles libKriging (`deps/build.jl`, a few minutes). The CI tests it
+with the LTS and the current release of Julia on Linux, and with the current release on
+macOS and Windows. It needs a C++17 compiler:
+
+| System | Compiler |
+|---|---|
+| Linux | GCC or Clang, and `make` (Debian/Ubuntu: `sudo apt install build-essential`) |
+| macOS | Xcode command line tools: `xcode-select --install` |
+| Windows | MinGW-w64, with `gcc` and `mingw32-make` in the `PATH` (Visual Studio is not supported) |
+
+Nothing else has to be installed: CMake comes from `CMake_jll`, and BLAS/LAPACK from
+`OpenBLAS32_jll` (Accelerate on macOS).
+
+Then, to check the installation:
 
 ```julia
 using JLibKriging
-X = reshape(range(0, 1; length=10), :, 1)
-y = sin.(6 .* X[:, 1])
+X = collect(reshape(range(0, 1; length=10), :, 1))  # Matrix{Float64}, one row per observation
+y = sin.(6 .* X[:, 1])                              # Vector{Float64}
 k = Kriging(y, X, "matern5_2")
 mean, stdev = predict(k, reshape([0.25, 0.75], :, 1))
 ```
+
+`X` must be a `Matrix{Float64}` and `y` a `Vector{Float64}`: convert other types with
+`collect` or `Float64.(X)`, otherwise Julia raises a `MethodError`.
+
+### Choose a version, update, remove
+
+```julia
+Pkg.add(url="https://github.com/libKriging/JLibKriging.jl", rev="v2.0.0")  # a given release
+Pkg.update("JLibKriging")     # latest master, when installed without `rev`
+Pkg.build("JLibKriging"; verbose=true)  # compile again, showing the log, if the build failed
+Pkg.rm("JLibKriging")
+```
+
+### Use it in a project
+
+From Julia 1.11, the `Project.toml` of a project can record the URL, so that
+`Pkg.instantiate()` installs the package:
+
+```toml
+[deps]
+JLibKriging = "e8f3b728-4a2f-4b5c-9c3a-7d8b5e6f1a2d"
+
+[sources]
+JLibKriging = {url = "https://github.com/libKriging/JLibKriging.jl", rev = "v2.0.0"}
+```
+
+With Julia 1.10, run the `Pkg.add(url=...)` above in the project; its `Manifest.toml`
+records the URL.
 
 See the [libKriging documentation](https://libkriging.readthedocs.io) and
 [`bindings/Julia`](https://github.com/libKriging/libKriging/tree/master/bindings/Julia)
