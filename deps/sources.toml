@@ -4,7 +4,7 @@
 # GitHub archives at build time. Kept in sync by tools/update_sources.sh.
 [libKriging]
 repo = "libKriging/libKriging"
-sha  = "310626e6f588ef7573d51bcc7c9ea36c5f0a7230"   # 310626e6f588ef7573d51bcc7c9ea36c5f0a7230
+sha  = "84354d3f9c74b5b6b8e397e147b258da7463ccc3"   # 84354d3f9c74b5b6b8e397e147b258da7463ccc3
 version = "2.0.0"
 prerelease = ""
 
